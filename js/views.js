@@ -36,6 +36,7 @@
   var TOURS = {
     founder: [
       { r: '/founder/home', t: 'Your live dashboard', p: 'Five KPIs and six charts show where orders, profit and repeat customers come from. Use the switch at the top to compare Dataset 1 with live orders.' },
+      { r: '/founder/compare', t: 'Before vs After dashboard', p: 'Compare the current business (Dataset 1, 2025) with the modelled year with TrueSource (Dataset 2, 2026) on all five KPIs, with the founder decisions and the scorecard.' },
       { r: '/founder/tags', t: 'Create a tag for a channel', p: 'Pick a channel, a name and a code. TrueSource builds the tracking link and QR code, and saves them to the library.' },
       { r: '/founder/orders', t: 'See the data flow', p: 'Press "Simulate orders" to add tagged orders. Every order shows how its channel was found: tag, code, checkout answer, or not found.' },
       { r: '/founder/advisor', t: 'Budget Advisor', p: 'Plain rules turn the numbers into suggestions. Move the sliders to change the thresholds. It only suggests, and never promises results.' },
@@ -87,7 +88,7 @@
   }
 
   /* ================= founder shell ================= */
-  var NAV = [['/founder/home', 'Dashboard', 'home'], ['/founder/tags', 'Tag Builder', 'tag'], ['/founder/orders', 'Orders and Data Flow', 'orders'], ['/founder/advisor', 'Budget Advisor', 'advisor'], ['/founder/seasonal', 'Seasonal Planner', 'season'], ['/founder/loyalty', 'Loyalty Radar', 'loyal'], ['/founder/help', 'Advisor Rules', 'help']];
+  var NAV = [['/founder/home', 'Dashboard', 'home'], ['/founder/compare', 'Before vs After', 'orders'], ['/founder/tags', 'Tag Builder', 'tag'], ['/founder/orders', 'Orders and Data Flow', 'orders'], ['/founder/advisor', 'Budget Advisor', 'advisor'], ['/founder/seasonal', 'Seasonal Planner', 'season'], ['/founder/loyalty', 'Loyalty Radar', 'loyal'], ['/founder/help', 'Advisor Rules', 'help']];
   function shell(path, title, sub, body, scope) {
     var nav = NAV.map(function (n) { return '<a class="nav ' + (n[0] === path ? 'on' : '') + '" href="#' + n[0] + '">' + IC[n[2]] + '<span>' + n[1] + '</span></a>'; }).join('');
     var seg = scope ? '<div class="seg" role="group" aria-label="Data shown">' + [['baseline', 'Dataset 1 (2,500)'], ['live', 'Live orders'], ['all', 'All']].map(function (s) { return '<button data-act="scope" data-scope="' + s[0] + '" class="' + (S().scope === s[0] ? 'on' : '') + '">' + s[1] + '</button>'; }).join('') + '</div>' : '';
@@ -447,7 +448,7 @@
       ['Give a partner a link', 'Choose Channel Partner. Pick a partnership to get its link, promo code and QR code. Orders that use them are credited to that partner.'],
       ['Read the dashboard as the founder', 'Choose Founder. The Dashboard shows the 5 KPIs. Orange marks the one to look at. The panel "What the founder should do" turns the numbers into three decisions.'],
       ['Ask the Budget Advisor', 'Open Budget Advisor. It applies plain rules (below) to the same numbers and tells you what to test. Move a slider and the advice changes at once.'],
-      ['Compare Before and After', 'At the bottom of the Dashboard, Before is the current business (Dataset 1) and After is the modelled result with TrueSource (Dataset 2).']
+      ['Compare Before and After', 'Open Before vs After in the menu. Before is the current business (Dataset 1, 2025) and After is the modelled result with TrueSource (Dataset 2, 2026), with all five KPIs, the founder decisions and a channel scorecard.']
     ];
     var rules = [
       ['A1', 'Is tracking good enough?', 'Orders with no channel, as a % of all orders, is above the limit.', 'Limit 10%', 'Real data: 19.4% of orders (21.3% of revenue) have no channel. This is above 10%, so the advisor says <b>fix tracking before moving budget</b>.', 'Add tags to every channel and keep the checkout question on.'],
@@ -465,8 +466,15 @@
     shell('/founder/help', 'Budget Advisor Rules', 'Seven steps to try it yourself, then the rules explained', body, false);
   }
 
+  /* ---------- founder: before vs after (full dashboard) ---------- */
+  function vCompare() {
+    var body = '<div class="card" style="padding:0;overflow:hidden"><iframe id="cmpf" src="compare.html" title="Before vs After TrueSource dashboard" style="width:100%;border:0;min-height:1200px;display:block;background:#f4f7fc" onload="var f=this,r=function(){try{f.style.height=(f.contentDocument.documentElement.scrollHeight+10)+\'px\'}catch(e){}};r();setTimeout(r,600);setTimeout(r,1800);"></iframe></div>' +
+      '<p class="small muted" style="margin-top:10px">Dataset 2 is a modelled scenario built from two research-based changes, not measured results. All data is synthetic.</p>';
+    shell('/founder/compare', 'Before vs After TrueSource', 'Dataset 1 (2025, current) against Dataset 2 (2026, with TrueSource), on the five KPIs', body, false);
+  }
+
   /* ================= router ================= */
-  var ROUTES = { '/founder/home': vHome, '/founder/tags': vTags, '/founder/orders': vOrders, '/founder/advisor': vAdvisor, '/founder/seasonal': vSeasonal, '/founder/loyalty': vLoyalty, '/founder/help': vHelp, '/shop': vShop, '/shop/checkout': vCheckout, '/shop/done': vDone, '/partner': vPartner };
+  var ROUTES = { '/founder/home': vHome, '/founder/compare': vCompare, '/founder/tags': vTags, '/founder/orders': vOrders, '/founder/advisor': vAdvisor, '/founder/seasonal': vSeasonal, '/founder/loyalty': vLoyalty, '/founder/help': vHelp, '/shop': vShop, '/shop/checkout': vCheckout, '/shop/done': vDone, '/partner': vPartner };
   function route() {
     killCharts();
     var h = cur || '#/', path = h.slice(1).split('?')[0] || '/';
